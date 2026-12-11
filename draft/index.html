@@ -1591,7 +1591,8 @@ body{
     chat:GEN_BASE+'/horizon',
     validate:API_BASE+'/invite-validate',
     request:API_BASE+'/horizon-access-request',
-    subscribeAccess:API_BASE+'/subscribe-access',
+    subscribeAccess:API_BASE+'/subscribe-access-link',
+    subscribeAccessConfirm:API_BASE+'/subscribe-access-confirm',
     stripeCheckout:API_BASE+'/stripe-checkout',
     stripePortal:API_BASE+'/stripe-portal'
   };
@@ -1786,11 +1787,26 @@ body{
     showSuccess('Signed out.');
   }
   if(signOutBtn)signOutBtn.addEventListener('click',signOut);
+  /* Subscriber sign-in: the address receives a one-time sign-in link by email. The answer is the same for every address. */
   async function checkCedulorSubscribeAccess(email){
     var res=await fetch(ENDPOINTS.subscribeAccess,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,product:'cedulor'})});
-    var data=await res.json();
-    if(res.ok&&data.token){saveToken(data.token);saveSubEmail(email);unlockInput(data.remaining_uses,data.max_uses);showManageSub(email);return true}
-    return false;
+    if(res.status===429)return 'busy';
+    if(!res.ok)return 'error';
+    saveSubEmail(email);
+    return 'sent';
+  }
+  /* The emailed link's code is exchanged once for a session; the session is kept only if it validates. */
+  async function redeemAccessLink(code){
+    var res=await fetch(ENDPOINTS.subscribeAccessConfirm,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})});
+    var data=await res.json().catch(function(){return{}});
+    if(!(res.ok&&data.token))return res.status===429?'busy':'invalid';
+    var v=await fetch(ENDPOINTS.validate,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:data.token})});
+    var vd=await v.json().catch(function(){return{}});
+    if(!(v.ok&&typeof vd.remaining_uses==='number'))return 'error';
+    if(vd.remaining_uses<=0)return 'exhausted';
+    saveToken(data.token);sessionToken=data.token;unlockInput(vd.remaining_uses,vd.max_uses);
+    var em=loadSubEmail();if(em)showManageSub(em);
+    return 'ok';
   }
   btnSubAccess.addEventListener('click',async function(){
     var email=subEmailInput.value.trim().toLowerCase();
@@ -1798,8 +1814,10 @@ body{
     setGateLoading(btnSubAccess,true);
     subFeedback.className='gate-msg';subFeedback.textContent='';
     try{
-      var unlocked=await checkCedulorSubscribeAccess(email);
-      if(!unlocked){showGateFeedback(subFeedback,'No active subscription found for this email. Choose a plan below to subscribe.','error')}
+      var r=await checkCedulorSubscribeAccess(email);
+      if(r==='sent'){showGateFeedback(subFeedback,'If this address has an active Cedulor subscription, a sign-in link is on its way. No subscription yet? Choose a plan below.','success')}
+      else if(r==='busy'){showGateFeedback(subFeedback,'Too many requests. Please wait a minute and try again.','error')}
+      else{showGateFeedback(subFeedback,'Connection error. Please try again.','error')}
     }catch(err){showGateFeedback(subFeedback,'Connection error. Please try again.','error')}
     finally{setGateLoading(btnSubAccess,false)}
   });
@@ -1884,6 +1902,11 @@ body{
     var hasCodeParam=(rawCode!==null);
     var deepLinkCode=rawCode?rawCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,14):'';
     var subActivated=(sp.get('sub')==='activated');
+    /* A one-time sign-in link (#access=<code>): the fragment never reaches a server; it leaves the address bar at once. */
+    var accessPresent=/[#&]access=/.test(window.location.hash||'');
+    var accessMatch=/[#&]access=([0-9a-f]{64})(?:&|$)/.exec(window.location.hash||'');
+    var accessCode=accessMatch?accessMatch[1]:'';
+    if(accessPresent){history.replaceState(null,'',window.location.pathname+window.location.search);}
     if(hasCodeParam||subActivated){
       sp.delete('code');sp.delete('sub');
       var restQs=sp.toString();
@@ -1904,14 +1927,28 @@ body{
           /* A fresh deep-link code takes precedence over a spent (used-up) session; the stale
              token is cleared below and the new code auto-validates. A live session is
              untouched (handled above). */
-          if(!(hasCodeParam&&deepLinkCode)){showExhausted();return}
+          if(!(hasCodeParam&&deepLinkCode)&&!accessPresent){showExhausted();return}
         }
       }catch(err){}
       clearToken();
     }
     var storedEmail=loadSubEmail();
-    if(storedEmail){
-      try{var unlocked=await checkCedulorSubscribeAccess(storedEmail);if(unlocked){subEmailInput.value=storedEmail;return}}catch(err){}
+    if(storedEmail)subEmailInput.value=storedEmail;
+    if(accessPresent){
+      activateGateTab('subscribe');lockInput();
+      if(!accessCode){showGateFeedback(subFeedback,'This sign-in link is invalid, used or expired. Enter your email to get a new one.','error');return}
+      showGateFeedback(subFeedback,'Your sign-in link is ready.','success');
+      var signBtn=document.createElement('button');signBtn.type='button';signBtn.className=btnSubAccess.className;signBtn.textContent='Sign in to Cedulor';signBtn.style.marginTop='10px';
+      signBtn.addEventListener('click',async function(){
+        signBtn.disabled=true;var r='error';
+        try{r=await redeemAccessLink(accessCode)}catch(err){}
+        if(r==='ok'){resumeActiveJob();return}
+        signBtn.remove();
+        if(r==='exhausted'){showExhausted();return}
+        showGateFeedback(subFeedback,r==='busy'?'Too many requests. Please wait a minute and try again.':'This sign-in link is invalid, used or expired. Enter your email to get a new one.','error');
+      });
+      subFeedback.appendChild(signBtn);
+      return;
     }
     /* No active session. Visitor mode: leave the site visible and usable so a visitor can
        see the product and fill the intake; the gate opens only when they click Generate
