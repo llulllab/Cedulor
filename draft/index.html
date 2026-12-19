@@ -402,32 +402,6 @@ body{
 .gate-btn.loading .gate-spinner{display:block}
 .gate-btn.loading .gate-btn-text{display:none}
 
-/* Clickable plan cards: price display and subscribe CTA in one, to keep the gate short */
-.plan-row{display:flex;gap:10px;margin-top:12px}
-.plan-card{
-  flex:1;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:56px;padding:9px 8px;
-  border:1px solid var(--border-mid);border-radius:var(--r);
-  background:transparent;color:var(--text-1);cursor:pointer;font-family:var(--font-body);
-  transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease),box-shadow .2s var(--ease);
-}
-.plan-card:hover{border-color:var(--gold);background:var(--gold-ghost);transform:translateY(-1px)}
-.plan-card:active{transform:scale(0.98)}
-.plan-card:disabled{opacity:0.35;cursor:not-allowed;transform:none}
-.plan-card.featured{border-color:var(--gold)}
-.plan-cadence{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-3)}
-.plan-card.featured .plan-cadence{color:var(--gold)}
-.plan-price{font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.1}
-.plan-price span{font-size:11px;font-weight:400;color:var(--text-3)}
-.plan-sub{font-size:10px;color:var(--gold)}
-.plan-card .gate-spinner{
-  width:16px;height:16px;position:absolute;
-  border:2px solid rgba(61,107,142,0.2);border-top-color:var(--gold);
-  border-radius:50%;animation:spin 0.7s linear infinite;display:none;
-}
-.plan-card.loading .gate-spinner{display:block}
-.plan-card.loading .plan-cadence,.plan-card.loading .plan-price,.plan-card.loading .plan-sub{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .gate-msg{
@@ -1279,38 +1253,17 @@ body{
         <p>Structured project support through combinatorial reasoning.</p>
       </div>
       <div class="gate-tabs-row">
-        <button class="gate-tab active" data-panel="subscribe" type="button">Subscribe</button>
+        <button class="gate-tab active" data-panel="request" type="button">Request access</button>
         <button class="gate-tab" data-panel="code" type="button">I have a code</button>
-        <button class="gate-tab" data-panel="request" type="button">Request access</button>
+        <button class="gate-tab" data-panel="subscribe" type="button">Subscribers</button>
       </div>
       <!-- Subscribe Panel -->
-      <div class="gate-panel active" id="panelSubscribe">
+      <div class="gate-panel" id="panelSubscribe">
         <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.6"><strong style="color:var(--text-1)">Already subscribed?</strong> Enter your email to access Cedulor with an active subscription.</p>
         <input class="gate-input" id="subEmailInput" type="email" placeholder="your@email.com" autocomplete="email" aria-label="Email address">
         <button class="gate-btn" id="btnSubAccess" type="button"><span class="gate-btn-text">Access Now</span><span class="gate-spinner" aria-hidden="true"></span></button>
         <div class="gate-msg" id="subFeedback"></div>
-        <div id="subPricingInfo" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-          <p style="font-size:13px;color:var(--text-1);font-weight:600;margin-bottom:4px">New to Cedulor?</p>
-          <p style="font-size:12px;color:var(--text-2);margin-bottom:10px;line-height:1.55"><strong style="color:var(--text-1)">5 proposal drafts / month</strong>, all supported EU programmes, quality-control review, DOCX export. Cancel anytime.</p>
-          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-2);margin-bottom:2px;cursor:pointer;line-height:1.5">
-            <input type="checkbox" id="subTermsAgree" style="margin-top:2px;flex-shrink:0">
-            <span>I have read and accept the <a href="/terms/" target="_blank" rel="noopener" style="color:var(--gold)">Terms of Service</a>, and I request that the service begin immediately.</span>
-          </label>
-          <div class="plan-row">
-            <button class="plan-card" id="btnSubMonthly" type="button" aria-label="Subscribe monthly, 35 euros per month">
-              <span class="plan-cadence">Monthly</span>
-              <span class="plan-price">&#8364;35<span> / mo</span></span>
-              <span class="gate-spinner" aria-hidden="true"></span>
-            </button>
-            <button class="plan-card featured" id="btnSubAnnual" type="button" aria-label="Subscribe annually, 350 euros per year, two months free">
-              <span class="plan-cadence">Annual</span>
-              <span class="plan-price">&#8364;350<span> / yr</span></span>
-              <span class="plan-sub">2 months free</span>
-              <span class="gate-spinner" aria-hidden="true"></span>
-            </button>
-          </div>
-          <p style="font-size:11px;color:var(--text-3);text-align:center;margin-top:10px">Enter your email above, then choose a plan. Office plan (20 drafts / month) on request.</p>
-        </div>
+        <p style="font-size:12px;color:var(--text-2);margin-top:12px;padding-top:12px;border-top:1px solid var(--border);line-height:1.55">New subscriptions are closed for now. Use the Request access tab.</p>
         <p style="font-size:12px;color:var(--text-3);margin-top:10px;text-align:center">Have an invite code? <a href="#" id="gotoCodeLink" style="color:var(--gold);text-decoration:none">Enter it here &rarr;</a></p>
       </div>
       <div class="gate-panel" id="panelCode">
@@ -1318,7 +1271,7 @@ body{
         <button class="gate-btn" id="btnValidateCode" type="button"><span class="gate-btn-text">Validate Code</span><span class="gate-spinner" aria-hidden="true"></span></button>
         <div class="gate-msg" id="codeFeedback" role="status" aria-live="polite"></div>
       </div>
-      <div class="gate-panel" id="panelRequest">
+      <div class="gate-panel active" id="panelRequest">
         <input class="gate-input" id="requestEmailInput" type="email" placeholder="your@email.com" autocomplete="email" aria-label="Email address">
         <button class="gate-btn secondary" id="btnRequestAccess" type="button"><span class="gate-btn-text">Send Request</span><span class="gate-spinner" aria-hidden="true"></span></button>
         <div class="gate-msg" id="requestFeedback"></div>
@@ -1593,7 +1546,6 @@ body{
     request:API_BASE+'/horizon-access-request',
     subscribeAccess:API_BASE+'/subscribe-access-link',
     subscribeAccessConfirm:API_BASE+'/subscribe-access-confirm',
-    stripeCheckout:API_BASE+'/stripe-checkout',
     stripePortal:API_BASE+'/stripe-portal'
   };
   /* Async v5: each programme has a generate-only endpoint at GEN_BASE + '/<path>'
@@ -1637,9 +1589,6 @@ body{
   var subEmailInput=document.getElementById('subEmailInput');
   var btnSubAccess=document.getElementById('btnSubAccess');
   var subFeedback=document.getElementById('subFeedback');
-  var subPricingInfo=document.getElementById('subPricingInfo');
-  var btnSubMonthly=document.getElementById('btnSubMonthly');
-  var btnSubAnnual=document.getElementById('btnSubAnnual');
   var inviteCodeInput=document.getElementById('inviteCodeInput');
   var btnValidateCode=document.getElementById('btnValidateCode');
   var codeFeedback=document.getElementById('codeFeedback');
@@ -1691,7 +1640,7 @@ body{
   function openGateForGenerate(){
     pendingGenerate=true;
     lockInput();
-    try{showGateFeedback(subFeedback,'Almost there. Subscribe or enter your invite code to generate your draft.','');}catch(e){}
+    try{activateGateTab('request');showGateFeedback(requestFeedback,'Almost there. Request access, or enter your invite code, to generate your draft.','');}catch(e){}
   }
   /* Dismiss the gate and return to browsing (no session). */
   function closeGate(){
@@ -1732,7 +1681,7 @@ body{
   function activateGateTab(panel){
     gateTabBtns.forEach(function(t){t.classList.toggle('active',t.dataset.panel===panel)});
     gatePanelEls.forEach(function(p){p.classList.remove('active')});
-    var targetEl=document.getElementById(cedulorPanelMap[panel]||'panelSubscribe');
+    var targetEl=document.getElementById(cedulorPanelMap[panel]||'panelRequest');
     if(targetEl)targetEl.classList.add('active');
   }
   gateTabBtns.forEach(function(tab){
@@ -1815,7 +1764,7 @@ body{
     subFeedback.className='gate-msg';subFeedback.textContent='';
     try{
       var r=await checkCedulorSubscribeAccess(email);
-      if(r==='sent'){showGateFeedback(subFeedback,'If this address has an active Cedulor subscription, a sign-in link is on its way. No subscription yet? Choose a plan below.','success')}
+      if(r==='sent'){showGateFeedback(subFeedback,'If this address has an active Cedulor subscription, a sign-in link is on its way. New subscriptions are closed for now: use Request access.','success')}
       else if(r==='busy'){showGateFeedback(subFeedback,'Too many requests. Please wait a minute and try again.','error')}
       else{showGateFeedback(subFeedback,'Connection error. Please try again.','error')}
     }catch(err){showGateFeedback(subFeedback,'Connection error. Please try again.','error')}
@@ -1823,25 +1772,6 @@ body{
   });
   subEmailInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();btnSubAccess.click()}});
 
-  async function startCedulorCheckout(plan){
-    var email=subEmailInput.value.trim().toLowerCase();
-    if(!email||!email.includes('@')||!email.includes('.')){showGateFeedback(subFeedback,'Please enter your email above first.','error');subEmailInput.focus();return}
-    var agree=document.getElementById('subTermsAgree');
-    if(!agree||!agree.checked){showGateFeedback(subFeedback,'Please accept the Terms of Service to continue.','error');return}
-    var btn=plan==='individual_monthly'?btnSubMonthly:btnSubAnnual;
-    setGateLoading(btn,true);
-    try{
-      var cr=await fetch('https://api.h-q.io/v1/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'cedulor',email:email,accepted:true,locale:(navigator.language||'').slice(0,5)})});
-      var cj=await cr.json().catch(function(){return{}});
-      if(!cj.consent_id){showGateFeedback(subFeedback,'Could not record your acceptance. Please try again.','error');setGateLoading(btn,false);return}
-      var res=await fetch(ENDPOINTS.stripeCheckout,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,product:'cedulor',plan:plan,consent_id:cj.consent_id})});
-      var data=await res.json();
-      if(res.ok&&data.checkout_url){window.location.href=data.checkout_url}
-      else{showGateFeedback(subFeedback,data.error||'Could not start checkout.','error');setGateLoading(btn,false)}
-    }catch(err){showGateFeedback(subFeedback,'Connection error. Please try again.','error');setGateLoading(btn,false)}
-  }
-  btnSubMonthly.addEventListener('click',function(){startCedulorCheckout('individual_monthly')});
-  btnSubAnnual.addEventListener('click',function(){startCedulorCheckout('individual_annual')});
 
   /* Validate invite code. auto=true when fired by a #code= / ?code= deep-link, so a failed
      validation gives a recovery path instead of a bare error. */
